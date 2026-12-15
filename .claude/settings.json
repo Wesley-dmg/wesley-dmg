@@ -1,0 +1,96 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./.env.development)",
+      "Read(./.env.production)",
+      "Read(./.env.staging)",
+      "Read(./.env.test)",
+      "Read(./.env.*.local)",
+      "Read(**/.env)",
+      "Read(**/.env.local)",
+      "Read(**/.env.production)",
+      "Bash(cat .env*)",
+      "Bash(cat **/.env*)",
+      "PowerShell(Get-Content .env*)",
+      "PowerShell(Get-Content **/.env*)",
+      "PowerShell(type .env*)",
+      "Bash(sudo *)",
+      "Bash(chmod 777 *)",
+      "Bash(ssh *)",
+      "Bash(* > /dev/*)",
+      "PowerShell(ssh *)"
+    ],
+    "ask": [
+      "Bash(rm *)",
+      "Bash(rmdir *)",
+      "Bash(del *)",
+      "Bash(git push *)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean *)",
+      "Bash(git branch -D *)",
+      "Bash(git checkout -- *)",
+      "Bash(git restore *)",
+      "Bash(git stash drop *)",
+      "Bash(git stash clear)",
+      "Bash(git commit --amend *)",
+      "PowerShell(Remove-Item *)",
+      "PowerShell(rm *)",
+      "PowerShell(del *)",
+      "PowerShell(rmdir *)",
+      "PowerShell(git push *)",
+      "PowerShell(git reset --hard *)",
+      "PowerShell(git clean *)",
+      "PowerShell(git branch -D *)",
+      "PowerShell(git checkout -- *)",
+      "PowerShell(git restore *)",
+      "PowerShell(git stash drop *)",
+      "PowerShell(git commit --amend *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/ecc/scripts/hooks/run-with-flags.js\" pre:bash:commit-quality scripts/hooks/pre-bash-commit-quality.js minimal,standard,strict",
+            "timeout": 60
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/ecc/scripts/hooks/run-with-flags.js\" pre:bash:git-push-reminder scripts/hooks/pre-bash-git-push-reminder.js minimal,standard,strict",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/ecc/scripts/hooks/run-with-flags.js\" pre:bash:block-no-verify scripts/hooks/block-no-verify.js minimal,standard,strict",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "GATEGUARD_BASH_ROUTINE_DISABLED=1 GATEGUARD_STATE_DIR=\"$CLAUDE_PROJECT_DIR/.claude/state/gateguard\" node \"$CLAUDE_PROJECT_DIR/.claude/hooks/ecc/scripts/hooks/run-with-flags.js\" pre:bash:gateguard-fact-force scripts/hooks/gateguard-fact-force.js minimal,standard,strict",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "GATEGUARD_BASH_ROUTINE_DISABLED=1 GATEGUARD_STATE_DIR=\"$CLAUDE_PROJECT_DIR/.claude/state/gateguard\" node \"$CLAUDE_PROJECT_DIR/.claude/hooks/ecc/scripts/hooks/run-with-flags.js\" pre:powershell:gateguard-fact-force scripts/hooks/gateguard-fact-force.js minimal,standard,strict",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

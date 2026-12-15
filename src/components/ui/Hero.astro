@@ -1,0 +1,35 @@
+---
+import { useTranslations, localizedPath, type Lang } from '../../i18n/utils';
+import { isReady } from '../../i18n/nav';
+import Button from './Button.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section class="mx-auto max-w-5xl px-6 pt-16 pb-24 md:pt-28" aria-labelledby="hero-title">
+  <div class="glass p-8 md:p-14">
+    <p class="font-mono text-sm text-muted">{t('site.role')}</p>
+    <h1 id="hero-title" class="mt-4 text-4xl font-semibold text-balance md:text-6xl">
+      {t('home.hero.title')}
+    </h1>
+    <p class="mt-6 max-w-2xl text-lg text-muted">{t('home.hero.subtitle')}</p>
+
+    <div class="mt-10 flex flex-wrap gap-4">
+      {isReady('contact/') && (
+        <Button href={localizedPath(lang, 'contact/')} variant="primary">
+          {t('home.cta.contact')}
+        </Button>
+      )}
+      {isReady('projects/') && (
+        <Button href={localizedPath(lang, 'projects/')}>{t('home.cta.projects')}</Button>
+      )}
+    </div>
+
+    <p class="mt-10 font-mono text-xs text-muted">{t('home.draft')}</p>
+  </div>
+</section>

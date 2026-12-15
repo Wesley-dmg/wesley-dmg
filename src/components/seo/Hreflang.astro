@@ -1,0 +1,13 @@
+---
+import { languages, defaultLang, localizedUrl } from '../../i18n/utils';
+
+interface Props {
+  /** Chemin de la page sous /{lang}/ ('' = accueil). */
+  path?: string;
+}
+
+const { path = '' } = Astro.props;
+---
+
+{languages.map((code) => <link rel="alternate" hreflang={code} href={localizedUrl(code, path)} />)}
+<link rel="alternate" hreflang="x-default" href={localizedUrl(defaultLang, path)} />

@@ -1,0 +1,24 @@
+---
+interface Props {
+  href: string;
+  /** primary = ambre, réservé à UN seul appel à l'action par écran ; secondary = argent. */
+  variant?: 'primary' | 'secondary';
+}
+
+const { href, variant = 'secondary' } = Astro.props;
+
+const styles = {
+  primary: 'bg-amber text-bg hover:brightness-110',
+  secondary: 'border border-glass-border bg-glass text-ink hover:bg-silver hover:text-bg',
+};
+---
+
+<a
+  href={href}
+  class:list={[
+    'inline-flex items-center justify-center rounded-full px-6 py-3 font-medium transition',
+    styles[variant],
+  ]}
+>
+  <slot />
+</a>

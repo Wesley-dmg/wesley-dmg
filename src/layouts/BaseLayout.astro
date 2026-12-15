@@ -1,0 +1,67 @@
+---
+import '../styles/global.css';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import Hreflang from '../components/seo/Hreflang.astro';
+import { useTranslations, type Lang } from '../i18n/utils';
+import { SITE_NAME } from '../utils/site';
+
+interface Props {
+  title: string;
+  description: string;
+  lang: Lang;
+  /** Chemin sous /{lang}/. Absent = page sans équivalent par langue (404) : pas de hreflang. */
+  path?: string;
+  noindex?: boolean;
+}
+
+const { title, description, lang, path, noindex = false } = Astro.props;
+const t = useTranslations(lang);
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogLocale = lang === 'fr' ? 'fr_FR' : 'en_US';
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {path !== undefined && <Hreflang path={path} />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <meta name="theme-color" content="#0b0c0e" />
+    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
+
+    <!-- Lu avant l'affichage pour éviter un flash : choix enregistré, sinon préférence du système. -->
+    <script is:inline>
+      (function () {
+        var stored = null;
+        try { stored = localStorage.getItem('motion'); } catch (e) {}
+        var system = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        document.documentElement.dataset.motion =
+          stored === 'reduced' || stored === 'full' ? stored : system ? 'reduced' : 'full';
+      })();
+    </script>
+  </head>
+  <body>
+    <a href="#main" class="skip-link">{t('a11y.skip')}</a>
+    <Header lang={lang} path={path ?? ''} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>

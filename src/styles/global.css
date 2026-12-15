@@ -1,0 +1,95 @@
+/* Design verre sombre (cahier, section 17). Tailwind v4 : configuration dans ce fichier. */
+@import "tailwindcss";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+@import "./glass.css";
+
+@theme {
+  /* Valeurs de départ du cahier, à ajuster à l'oeil. Pas de bleu électrique. */
+  --color-bg: #0b0c0e;
+  --color-ink: #f2f3f5;
+  --color-muted: #9a9fa8;
+  --color-pearl: #d5d9de;
+  --color-silver: #c8ccd4;
+  --color-amber: #f5b544; /* rare : un seul appel à l'action par écran */
+  --color-glass: rgb(255 255 255 / 0.06);
+  --color-glass-border: rgb(255 255 255 / 0.18);
+
+  --font-display: "Space Grotesk Variable", system-ui, sans-serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+
+html {
+  color-scheme: dark;
+  background-color: var(--color-bg);
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Formes lumineuses floues derrière le verre : de la lumière, pas de couleur forte. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(40rem 30rem at 15% 0%, rgb(213 217 222 / 0.12), transparent 70%),
+    radial-gradient(36rem 28rem at 90% 20%, rgb(200 204 212 / 0.08), transparent 70%),
+    radial-gradient(30rem 24rem at 50% 100%, rgb(245 181 68 / 0.05), transparent 70%);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+/* Navigation clavier : anneau argent bien visible (l'ambre reste réservé à l'action). */
+:focus-visible {
+  outline: 2px solid var(--color-silver);
+  outline-offset: 3px;
+  border-radius: 0.25rem;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 50;
+  padding: 0.5rem 1rem;
+  background: var(--color-ink);
+  color: var(--color-bg);
+  border-radius: 0.5rem;
+}
+.skip-link:focus { top: 1rem; }
+
+/* Réduction des animations : préférence du système ou bouton du site (data-motion="reduced"). */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) { scroll-behavior: auto; }
+  html:not([data-motion="full"]) *,
+  html:not([data-motion="full"]) *::before,
+  html:not([data-motion="full"]) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+html[data-motion="reduced"] { scroll-behavior: auto; }
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

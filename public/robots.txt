@@ -1,0 +1,5 @@
+# Version minimale de la session 1. Les règles pour les robots IA (section 16) viennent en session 3.
+User-agent: *
+Allow: /
+
+Sitemap: https://wesley-dmg.github.io/sitemap-index.xml

@@ -1,0 +1,41 @@
+---
+import { useTranslations, localizedPath, type Lang } from '../../i18n/utils';
+import { pageLinks } from '../../i18n/nav';
+import { profiles, SITE_NAME } from '../../utils/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const legalLinks = pageLinks.filter((link) => link.area === 'footer' && link.ready);
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-24 px-4 pb-8">
+  <div class="glass mx-auto flex max-w-6xl flex-wrap items-start justify-between gap-6 px-6 py-6 text-sm">
+    <div>
+      <p class="font-display text-base font-semibold">{SITE_NAME}</p>
+      <p class="mt-1 text-muted">{t('site.role')}</p>
+      <p class="mt-4 text-muted">© {year} {SITE_NAME}. {t('footer.rights')}</p>
+    </div>
+
+    <nav aria-label={t('footer.links')}>
+      <ul class="flex gap-5">
+        <li><a href={profiles.github} rel="me noopener" class="text-muted transition hover:text-ink">{t('social.github')}</a></li>
+        <li><a href={profiles.linkedin} rel="me noopener" class="text-muted transition hover:text-ink">{t('social.linkedin')}</a></li>
+      </ul>
+    </nav>
+
+    {legalLinks.length > 0 && (
+      <nav aria-label={t('footer.legal')}>
+        <ul class="flex gap-5">
+          {legalLinks.map((link) => (
+            <li><a href={localizedPath(lang, link.path)} class="text-muted transition hover:text-ink">{t(link.label)}</a></li>
+          ))}
+        </ul>
+      </nav>
+    )}
+  </div>
+</footer>

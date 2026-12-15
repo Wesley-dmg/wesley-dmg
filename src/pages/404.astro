@@ -22,4 +22,17 @@ const t = useTranslations(lang);
       ))}
     </div>
   </section>
+  <!-- Anciens liens : le site vivait sous /wesley-dmg/ avant le passage à la racine.
+       /wesley-dmg/fr/ devient /fr/. Les barres obliques de tête sont ramenées à une seule :
+       pas de redirection vers un autre site. -->
+  <script is:inline>
+    (function () {
+      var old = '/wesley-dmg';
+      var path = location.pathname;
+      if (path === old || path.indexOf(old + '/') === 0) {
+        var rest = path.slice(old.length).replace(/^\/+/, '/');
+        location.replace((rest || '/') + location.search + location.hash);
+      }
+    })();
+  </script>
 </BaseLayout>

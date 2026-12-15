@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GlassCard from '../ui/GlassCard.astro';
+import Tag from '../ui/Tag.astro';
+import CallToAction from '../ui/CallToAction.astro';
+import { useTranslations, type Lang } from '../../i18n/utils';
+import { profiles } from '../../utils/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+// Technologies déclarées dans les sources (bios et sélection de projets). Noms propres, non traduits.
+const stack = ['Python', 'Django', 'REST API', 'PostgreSQL', 'RAG', 'Celery', 'Redis', 'Docker'];
+
+const journey = [
+  { year: '2021', text: t('about.journey.code') },
+  { year: '2023', text: t('about.journey.freelance') },
+];
+
+const links = [
+  { href: profiles.github, label: t('about.links.github') },
+  { href: profiles.linkedin, label: t('about.links.linkedin') },
+  { href: profiles.upwork, label: t('about.links.upwork') },
+];
+---
+
+<BaseLayout title={t('about.title')} description={t('about.description')} lang={lang} path="about/">
+  <div class="mx-auto max-w-3xl px-6 pt-16">
+    <section aria-labelledby="about-title">
+      <h1 id="about-title" class="text-4xl font-semibold md:text-5xl">{t('about.heading')}</h1>
+      <p class="mt-6 text-lg text-pearl">{t('about.bio')}</p>
+      <p class="mt-4 text-muted">{t('about.personalTodo')}</p>
+      <p class="glass mt-6 p-4 text-sm text-muted">{t('about.photoTodo')}</p>
+    </section>
+
+    <section class="mt-12" aria-labelledby="about-journey">
+      <h2 id="about-journey" class="text-2xl font-semibold">{t('about.journey.heading')}</h2>
+      <ol class="mt-4 space-y-3">
+        {journey.map((step) => (
+          <li class="flex gap-4">
+            <time datetime={step.year} class="font-mono text-silver">{step.year}</time>
+            <span class="text-muted">{step.text}</span>
+          </li>
+        ))}
+        <li class="text-muted">{t('about.journey.training')}</li>
+      </ol>
+    </section>
+
+    <section class="mt-12" aria-labelledby="about-certs">
+      <h2 id="about-certs" class="text-2xl font-semibold">{t('about.certs.heading')}</h2>
+      <p class="mt-4 text-muted">{t('about.certs.text')}</p>
+    </section>
+
+    <section class="mt-12" aria-labelledby="about-stack">
+      <h2 id="about-stack" class="text-2xl font-semibold">{t('about.stack.heading')}</h2>
+      <ul class="mt-4 flex flex-wrap gap-2">
+        {stack.map((name) => <li><Tag>{name}</Tag></li>)}
+      </ul>
+      <p class="mt-3 text-sm text-muted">{t('about.stack.note')}</p>
+    </section>
+
+    <section class="mt-12" aria-labelledby="about-languages">
+      <h2 id="about-languages" class="text-2xl font-semibold">{t('about.languages.heading')}</h2>
+      <ul class="mt-4 space-y-1 text-muted">
+        <li>{t('about.languages.fr')}</li>
+        <li>{t('about.languages.en')}</li>
+      </ul>
+    </section>
+
+    <section class="mt-12" aria-labelledby="about-links">
+      <GlassCard>
+        <h2 id="about-links" class="text-2xl font-semibold">{t('about.links.heading')}</h2>
+        <ul class="mt-4 space-y-2">
+          {links.map((link) => (
+            <li>
+              <a href={link.href} rel="me noopener noreferrer" target="_blank" class="text-pearl underline underline-offset-4 transition hover:text-ink">{link.label} <span class="sr-only">{t('about.links.newTab')}</span></a>
+            </li>
+          ))}
+        </ul>
+      </GlassCard>
+    </section>
+
+    <CallToAction lang={lang} />
+  </div>
+</BaseLayout>

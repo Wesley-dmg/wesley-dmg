@@ -13,12 +13,12 @@ export interface PageLink {
 
 // Pages par langue décidées par Wesley : accueil, à propos, projets, services, blog,
 // skills, contact, mentions légales, confidentialité. Passer `ready` à true quand
-// la page est créée (session 2).
+// la page est créée.
 export const pageLinks: PageLink[] = [
   { label: 'nav.home', path: '', area: 'main', ready: true },
-  { label: 'nav.about', path: 'about/', area: 'main', ready: false },
+  { label: 'nav.about', path: 'about/', area: 'main', ready: true },
   { label: 'nav.projects', path: 'projects/', area: 'main', ready: true },
-  { label: 'nav.services', path: 'services/', area: 'main', ready: false },
+  { label: 'nav.services', path: 'services/', area: 'main', ready: true },
   { label: 'nav.blog', path: 'blog/', area: 'main', ready: true },
   { label: 'nav.skills', path: 'skills/', area: 'main', ready: true },
   { label: 'nav.contact', path: 'contact/', area: 'main', ready: true },

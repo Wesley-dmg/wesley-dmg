@@ -8,7 +8,7 @@
 
 Cotonou, Benin · working remotely · 🇬🇧 English · 🇫🇷 Français
 
-[Portfolio](https://wesley-dmg.github.io/wesley-dmg/) · [LinkedIn](https://www.linkedin.com/in/wesleydomingo01/) · [Upwork](https://www.upwork.com/freelancers/~01fb66d226353e2577) · [GitHub](https://github.com/Wesley-dmg)
+[Portfolio](https://wesley-dmg.github.io/) · [LinkedIn](https://www.linkedin.com/in/wesleydomingo01/) · [Upwork](https://www.upwork.com/freelancers/~01fb66d226353e2577) · [GitHub](https://github.com/Wesley-dmg)
 
 </div>
 

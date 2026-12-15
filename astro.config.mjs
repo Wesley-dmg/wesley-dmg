@@ -3,14 +3,14 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
-// Dépôt `wesley-dmg` = site « projet » GitHub Pages : https://wesley-dmg.github.io/wesley-dmg/
-// Si le site passe un jour à la racine (dépôt `wesley-dmg.github.io` ou domaine personnalisé),
-// mettre BASE à '' : tous les liens passent par ces valeurs.
-const BASE = '/wesley-dmg';
+// Dépôt `wesley-dmg.github.io` = site « utilisateur » GitHub Pages, servi à la racine :
+// https://wesley-dmg.github.io/ (pas de préfixe). Si le site passe un jour sous un préfixe,
+// mettre BASE à '/nom' : tous les liens passent par ces valeurs.
+const BASE = '';
 
 export default defineConfig({
   site: 'https://wesley-dmg.github.io',
-  base: BASE,
+  base: BASE || '/',
   trailingSlash: 'always',
   output: 'static',
   i18n: {

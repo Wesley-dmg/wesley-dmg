@@ -14,7 +14,7 @@ const t = useTranslations(lang);
 const key = (suffix: string) => `${section}.${suffix}` as TranslationKey;
 ---
 
-<BaseLayout title={t(key('title'))} description={t(key('description'))} lang={lang} path={`${section}/`}>
+<BaseLayout title={t(key('title'))} description={t(key('description'))} lang={lang} path={`${section}/`} breadcrumbs={[{ name: t(`nav.${section}`), path: `${section}/` }]}>
   <section class="mx-auto max-w-5xl px-6 pt-16" aria-labelledby="list-title">
     <h1 id="list-title" class="text-4xl font-semibold md:text-5xl">{t(key('heading'))}</h1>
     <p class="mt-4 max-w-2xl text-lg text-muted">{t(key('intro'))}</p>

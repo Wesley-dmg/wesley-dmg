@@ -2,8 +2,9 @@
 import '../styles/global.css';
 import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
-import Hreflang from '../components/seo/Hreflang.astro';
-import { useTranslations, type Lang } from '../i18n/utils';
+import SEO, { type ArticleMeta, type OgImage } from '../components/seo/SEO.astro';
+import { useTranslations, localizedPath, type Lang } from '../i18n/utils';
+import { absoluteUrl, breadcrumbNode, personNode, websiteNode, type Crumb } from '../utils/seo';
 import { SITE_NAME } from '../utils/site';
 
 interface Props {
@@ -15,13 +16,36 @@ interface Props {
   /** Traductions qui existent (pages de contenu). Par défaut : le même chemin dans les deux langues. */
   alternates?: Partial<Record<Lang, string>>;
   noindex?: boolean;
+  /** Brouillon (visible seulement en dev) : noindex. */
+  draft?: boolean;
+  ogType?: 'website' | 'article';
+  /** Image d'aperçu propre à la page ; sinon l'image par défaut du site. */
+  ogImage?: OgImage;
+  article?: ArticleMeta;
+  /** Fil d'Ariane sans l'accueil (ajouté automatiquement). */
+  breadcrumbs?: Crumb[];
+  /** Nœuds JSON-LD propres à la page (BlogPosting, projet, etc.). */
+  schema?: Record<string, unknown>[];
 }
 
-const { title, description, lang, path, alternates, noindex = false } = Astro.props;
+const { title, description, lang, path, alternates, noindex = false, draft = false, ogType, ogImage, article, breadcrumbs = [], schema = [] } = Astro.props;
 const hreflangAlternates = alternates ?? (path === undefined ? undefined : { en: path, fr: path });
 const t = useTranslations(lang);
-const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogLocale = lang === 'fr' ? 'fr_FR' : 'en_US';
+const canonical = path === undefined ? undefined : new URL(localizedPath(lang, path), Astro.site);
+// Image d'aperçu par défaut : carte neutre provisoire (nom et métier du site), voir CLAUDE.md.
+const defaultOgImage: OgImage = {
+  url: absoluteUrl(`${import.meta.env.BASE_URL}og/default.png`),
+  alt: `${SITE_NAME} — ${t('site.role')}`,
+};
+const crumbs: Crumb[] = [{ name: t('nav.home'), path: '' }, ...breadcrumbs];
+const graph = noindex || draft
+  ? []
+  : [
+      websiteNode(lang),
+      personNode(),
+      ...(breadcrumbs.length > 0 ? [breadcrumbNode(lang, crumbs)] : []),
+      ...schema,
+    ];
 ---
 
 <!doctype html>
@@ -30,20 +54,18 @@ const ogLocale = lang === 'fr' ? 'fr_FR' : 'en_US';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
-    {hreflangAlternates && <Hreflang alternates={hreflangAlternates} />}
-
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={SITE_NAME} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:locale" content={ogLocale} />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
+    <SEO
+      title={title}
+      description={description}
+      lang={lang}
+      canonical={canonical}
+      alternates={hreflangAlternates}
+      noindex={noindex || draft}
+      ogType={ogType}
+      ogImage={ogImage ?? defaultOgImage}
+      article={article}
+      graph={graph}
+    />
 
     <meta name="theme-color" content="#0b0c0e" />
     <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />

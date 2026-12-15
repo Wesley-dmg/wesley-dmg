@@ -43,8 +43,8 @@ const projects = defineCollection({
         stack: z.array(z.string()).default([]),
         // Résultat chiffré : uniquement ce que Wesley a confirmé.
         result: z.string().optional(),
-        demoUrl: z.url().optional(),
-        codeUrl: z.url().optional(),
+        demoUrl: z.url({ protocol: /^https$/ }).optional(),
+        codeUrl: z.url({ protocol: /^https$/ }).optional(),
         featured: z.boolean().default(false),
       }),
     ),

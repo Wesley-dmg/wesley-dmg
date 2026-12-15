@@ -6,6 +6,7 @@ import ProjectFacts from '../projects/ProjectFacts.astro';
 import CallToAction from '../ui/CallToAction.astro';
 import { useTranslations, localizedPath, type Lang } from '../../i18n/utils';
 import { entrySlug, getAlternates } from '../../utils/content';
+import { ogImageFor, projectNode } from '../../utils/seo';
 import '../../styles/article.css';
 
 interface Props {
@@ -17,10 +18,23 @@ const { entry, lang } = Astro.props;
 const t = useTranslations(lang);
 const { Content } = await render(entry);
 const alternates = await getAlternates('projects', entry);
-const { title, description, draft } = entry.data;
+const { title, description, draft, date, updated, tags, stack, codeUrl, image, imageAlt } = entry.data;
+const path = `projects/${entrySlug(entry.id)}/`;
+const ogImage = await ogImageFor(image, imageAlt);
+const schema = [projectNode({ lang, path, title, description, date, updated, tags, stack, codeUrl, imageUrl: ogImage?.url })];
 ---
 
-<BaseLayout title={`${title} | Wesley Domingo`} description={description} lang={lang} path={`projects/${entrySlug(entry.id)}/`} alternates={alternates}>
+<BaseLayout
+  title={`${title} | Wesley Domingo`}
+  description={description}
+  lang={lang}
+  path={path}
+  alternates={alternates}
+  draft={draft}
+  ogImage={ogImage}
+  schema={schema}
+  breadcrumbs={[{ name: t('nav.projects'), path: 'projects/' }, { name: title, path }]}
+>
   <div class="mx-auto max-w-3xl px-6 pt-12">
     <a href={localizedPath(lang, 'projects/')} class="font-mono text-sm text-muted transition hover:text-ink">← {t('projects.back')}</a>
     {draft && <p class="mt-6 font-mono text-xs text-amber-200/80">{t('draft.badge')}</p>}

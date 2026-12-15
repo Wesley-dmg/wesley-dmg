@@ -14,8 +14,10 @@ const offers = [1, 2, 3].map((n) => ({
   text: t(`services.offer${n}.text` as TranslationKey),
   audience: t(`services.offer${n}.audience` as TranslationKey),
   deliverables: t(`services.offer${n}.deliverables` as TranslationKey),
+  timeline: t(`services.offer${n}.timeline` as TranslationKey),
 }));
-const todo = t('todo.wesley');
+const steps = [1, 2, 3, 4].map((n) => t(`services.process.step${n}` as TranslationKey));
+const priceQuote = t('services.price.quote');
 ---
 
 <BaseLayout title={t('services.title')} description={t('services.description')} lang={lang} path="services/">
@@ -37,8 +39,8 @@ const todo = t('todo.wesley');
               <h3 class="mt-4 font-mono text-xs uppercase tracking-wide text-silver">{t('services.labels.deliverables')}</h3>
               <p class="mt-1 text-muted">{offer.deliverables}</p>
               <dl class="mt-4 space-y-1 text-sm">
-                <div class="flex gap-2"><dt class="text-silver">{t('services.labels.timeline')}</dt><dd class="text-muted">{todo}</dd></div>
-                <div class="flex gap-2"><dt class="text-silver">{t('services.labels.price')}</dt><dd class="text-muted">{todo}</dd></div>
+                <div class="flex gap-2"><dt class="text-silver">{t('services.labels.timeline')}</dt><dd class="text-muted">{offer.timeline}</dd></div>
+                <div class="flex gap-2"><dt class="text-silver">{t('services.labels.price')}</dt><dd class="text-muted">{priceQuote}</dd></div>
               </dl>
             </article>
           </GlassCard>
@@ -48,7 +50,9 @@ const todo = t('todo.wesley');
 
     <section class="mt-16 max-w-3xl" aria-labelledby="services-process">
       <h2 id="services-process" class="text-2xl font-semibold">{t('services.process.heading')}</h2>
-      <p class="mt-4 text-muted">{t('services.process.text')}</p>
+      <ol class="mt-4 list-decimal space-y-2 pl-6 text-muted marker:text-silver">
+        {steps.map((step) => <li>{step}</li>)}
+      </ol>
     </section>
 
     <CallToAction lang={lang} />

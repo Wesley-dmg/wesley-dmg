@@ -96,7 +96,7 @@ const sections = content[lang][kind];
 const path = kind === 'legal' ? 'legal/' : 'privacy/';
 ---
 
-<BaseLayout title={t(`${kind}.title`)} description={t(`${kind}.description`)} lang={lang} path={path}>
+<BaseLayout title={t(`${kind}.title`)} description={t(`${kind}.description`)} lang={lang} path={path} breadcrumbs={[{ name: t(`nav.${kind}`), path }]}>
   <section class="mx-auto max-w-3xl px-6 pt-16" aria-labelledby="legal-title">
     <h1 id="legal-title" class="text-4xl font-semibold md:text-5xl">{t(`${kind}.heading`)}</h1>
     {sections.map((section) => (

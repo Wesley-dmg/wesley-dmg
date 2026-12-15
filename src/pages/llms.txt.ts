@@ -1,0 +1,54 @@
+// llms.txt (llmstxt.org) généré au build : uniquement les pages prêtes et les contenus publiés.
+// Les textes viennent du dictionnaire i18n et du contenu de Wesley ; rien n'est écrit ici à la main.
+import type { APIRoute } from 'astro';
+import { languages, localizedUrl, useTranslations, type Lang } from '../i18n/utils';
+import { pageLinks } from '../i18n/nav';
+import { getPublished, entrySlug, type CollectionName } from '../utils/content';
+import { SITE_NAME, profiles } from '../utils/site';
+
+export const prerender = true;
+
+const sectionNames: Record<Lang, Record<'pages' | CollectionName, string>> = {
+  en: { pages: 'Pages', projects: 'Projects', blog: 'Blog', skills: 'Skills' },
+  fr: { pages: 'Pages', projects: 'Projets', blog: 'Blog', skills: 'Skills' },
+};
+const languageNames: Record<Lang, string> = { en: 'English', fr: 'Français' };
+const collections: CollectionName[] = ['projects', 'blog', 'skills'];
+
+// Une ligne par lien : espaces normalisés, crochets du titre neutralisés (le Markdown ne casse pas).
+const oneLine = (text: string): string => text.replace(/\s+/g, ' ').trim();
+const link = (title: string, url: string, description?: string) =>
+  `- [${oneLine(title).replace(/[[\]]/g, '')}](${url})${description ? `: ${oneLine(description)}` : ''}`;
+
+async function sectionsFor(lang: Lang): Promise<string[]> {
+  const t = useTranslations(lang);
+  const names = sectionNames[lang];
+  const pages = pageLinks
+    .filter((page) => page.ready)
+    .map((page) => link(t(page.label), localizedUrl(lang, page.path)));
+
+  const blocks = [`## ${languageNames[lang]} — ${names.pages}\n\n${pages.join('\n')}`];
+  for (const name of collections) {
+    // `!draft` explicite : en dev, les brouillons ne doivent pas entrer dans le fichier.
+    const entries = (await getPublished(name, lang)).filter((entry) => !entry.data.draft);
+    if (entries.length === 0) continue;
+    const lines = entries.map((entry) =>
+      link(entry.data.title, localizedUrl(lang, `${name}/${entrySlug(entry.id)}/`), entry.data.description),
+    );
+    blocks.push(`## ${languageNames[lang]} — ${names[name]}\n\n${lines.join('\n')}`);
+  }
+  return blocks;
+}
+
+export const GET: APIRoute = async () => {
+  const summary = languages.map((lang) => {
+    const t = useTranslations(lang);
+    return `> ${t('home.hero.subtitle')}`;
+  });
+  const blocks = (await Promise.all(languages.map(sectionsFor))).flat();
+  const profileNames: Record<keyof typeof profiles, string> = { github: 'GitHub', linkedin: 'LinkedIn', upwork: 'Upwork' };
+  const optional = (Object.keys(profiles) as (keyof typeof profiles)[]).map((key) => link(profileNames[key], profiles[key]));
+
+  const body = [`# ${SITE_NAME}`, summary.join('\n>\n'), ...blocks, `## Optional\n\n${optional.join('\n')}`].join('\n\n') + '\n';
+  return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+};

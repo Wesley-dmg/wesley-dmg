@@ -9,6 +9,7 @@ import CallToAction from '../components/ui/CallToAction.astro';
 import Tag from '../components/ui/Tag.astro';
 import { useTranslations, localizedPath, localizedUrl, type Lang } from '../i18n/utils';
 import { formatDate, isoDate } from '../utils/dates';
+import { ogImageFor, blogPostingNode } from '../utils/seo';
 
 interface Props {
   title: string;
@@ -34,9 +35,23 @@ const props = Astro.props;
 const { lang, title, date, updated, tags, headings, image, imageAlt, draft } = props;
 const t = useTranslations(lang);
 const showUpdated = updated && isoDate(updated) !== isoDate(date);
+const ogImage = await ogImageFor(image, imageAlt);
+const schema = [blogPostingNode({ lang, path: props.path, title, description: props.description, date, updated, tags, imageUrl: ogImage?.url })];
 ---
 
-<BaseLayout title={`${title} | Wesley Domingo`} description={props.description} lang={lang} path={props.path} alternates={props.alternates}>
+<BaseLayout
+  title={`${title} | Wesley Domingo`}
+  description={props.description}
+  lang={lang}
+  path={props.path}
+  alternates={props.alternates}
+  draft={draft}
+  ogType="article"
+  ogImage={ogImage}
+  article={{ published: date, modified: updated, tags }}
+  schema={schema}
+  breadcrumbs={[{ name: t('nav.blog'), path: props.backPath }, { name: title, path: props.path }]}
+>
   <div class="article-page mx-auto max-w-5xl px-6 pt-12">
     <a href={localizedPath(lang, props.backPath)} class="font-mono text-sm text-muted transition hover:text-ink">← {props.backLabel}</a>
 

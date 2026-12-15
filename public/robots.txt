@@ -1,5 +1,24 @@
-# Version minimale de la session 1. Les règles pour les robots IA (section 16) viennent en session 3.
+# Site ouvert à tous les robots, y compris les robots de recherche et d'entraînement des IA
+# (décision du cahier des charges, section 16). Liste à revérifier avant chaque mise en ligne.
 User-agent: *
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
 Allow: /
 
 Sitemap: https://wesley-dmg.github.io/wesley-dmg/sitemap-index.xml

@@ -1,0 +1,14 @@
+---
+import ListPage from './ListPage.astro';
+import ProjectCard from '../projects/ProjectCard.astro';
+import { getPublished } from '../../utils/content';
+import type { Lang } from '../../i18n/utils';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const entries = await getPublished('projects', lang);
+---
+
+<ListPage lang={lang} section="projects" count={entries.length}>
+  {entries.map((entry) => <ProjectCard entry={entry} lang={lang} />)}
+</ListPage>

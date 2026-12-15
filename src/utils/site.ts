@@ -1,8 +1,18 @@
-// Constantes publiques du site. Liens de profils fournis par Wesley (a-fournir.md).
-// E-mail et WhatsApp : à ajouter en session 2, après confirmation par Wesley.
+// Constantes publiques du site, fournies ou validées par Wesley.
 export const SITE_NAME = 'Wesley Domingo';
 
 export const profiles = {
   github: 'https://github.com/Wesley-dmg',
   linkedin: 'https://www.linkedin.com/in/wesleydomingo01/',
+  upwork: 'https://www.upwork.com/freelancers/~01fb66d226353e2577',
 } as const;
+
+export const contact = {
+  // WhatsApp validé par Wesley (15/12/2026). À tester sur un téléphone avant la mise en ligne.
+  whatsapp: '+229 01 97 06 44 33',
+  // Adresse e-mail publique : à confirmer par Wesley avant de l'afficher (vide = bouton masqué).
+  email: '',
+} as const;
+
+/** Point d'envoi du formulaire (Formspree ou Web3Forms) : variable PUBLIC_, jamais de valeur dans le dépôt. */
+export const formEndpoint: string = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';

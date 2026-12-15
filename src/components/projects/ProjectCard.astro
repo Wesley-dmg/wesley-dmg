@@ -1,0 +1,29 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { useTranslations, localizedPath, type Lang, type TranslationKey } from '../../i18n/utils';
+import { entrySlug } from '../../utils/content';
+import Tag from '../ui/Tag.astro';
+
+interface Props {
+  entry: CollectionEntry<'projects'>;
+  lang: Lang;
+}
+
+const { entry, lang } = Astro.props;
+const t = useTranslations(lang);
+const { title, description, status, pillar, stack, draft } = entry.data;
+---
+
+<article class="glass relative p-6 transition hover:bg-white/10">
+  <p class="font-mono text-xs text-muted">
+    {t(`project.pillar.${pillar}` as TranslationKey)} · {t(`project.status.${status}` as TranslationKey)}
+    {draft && <span> · {t('draft.badge')}</span>}
+  </p>
+  <h2 class="mt-2 text-2xl font-semibold">
+    <a href={localizedPath(lang, `projects/${entrySlug(entry.id)}/`)} class="after:absolute after:inset-0">{title}</a>
+  </h2>
+  <p class="mt-3 text-muted">{description}</p>
+  {stack.length > 0 && (
+    <ul class="mt-4 flex flex-wrap gap-2">{stack.map((item) => <li><Tag>{item}</Tag></li>)}</ul>
+  )}
+</article>

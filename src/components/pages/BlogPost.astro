@@ -1,0 +1,39 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { useTranslations, type Lang } from '../../i18n/utils';
+import { entrySlug, getAlternates } from '../../utils/content';
+import { readingTime } from '../../utils/reading-time';
+
+interface Props {
+  entry: CollectionEntry<'blog'>;
+  lang: Lang;
+}
+
+const { entry, lang } = Astro.props;
+const t = useTranslations(lang);
+const { Content, headings } = await render(entry);
+const alternates = await getAlternates('blog', entry);
+const { title, description, date, updated, tags, image, imageAlt, draft } = entry.data;
+---
+
+<ArticleLayout
+  title={title}
+  description={description}
+  lang={lang}
+  path={`blog/${entrySlug(entry.id)}/`}
+  alternates={alternates}
+  date={date}
+  updated={updated}
+  readingMinutes={readingTime(entry.body ?? '')}
+  tags={tags}
+  headings={headings}
+  image={image}
+  imageAlt={imageAlt}
+  draft={draft}
+  backPath="blog/"
+  backLabel={t('blog.back')}
+>
+  <Content />
+</ArticleLayout>

@@ -9,9 +9,11 @@ interface Props {
   lang: Lang;
   /** Chemin de la page courante sous /{lang}/. */
   path?: string;
+  /** Chemin de chaque traduction (pages de contenu). */
+  alternates?: Partial<Record<Lang, string>>;
 }
 
-const { lang, path = '' } = Astro.props;
+const { lang, path = '', alternates } = Astro.props;
 const t = useTranslations(lang);
 const links = pageLinks.filter((link) => link.area === 'main' && link.ready);
 ---
@@ -25,7 +27,7 @@ const links = pageLinks.filter((link) => link.area === 'main' && link.ready);
     <nav aria-label={t('nav.label')}>
       <ul class="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
         {links.map((link) => {
-          const current = link.path === path;
+          const current = link.path === '' ? path === '' : path.startsWith(link.path);
           return (
             <li>
               <a
@@ -47,7 +49,7 @@ const links = pageLinks.filter((link) => link.area === 'main' && link.ready);
     </nav>
 
     <div class="flex items-center gap-3">
-      <LanguageSwitcher lang={lang} path={path} />
+      <LanguageSwitcher lang={lang} path={path} alternates={alternates} />
       <MotionToggle lang={lang} />
     </div>
   </div>

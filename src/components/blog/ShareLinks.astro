@@ -1,0 +1,25 @@
+---
+import { useTranslations, type Lang } from '../../i18n/utils';
+import CopyButton from '../ui/CopyButton.astro';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  url: string;
+}
+
+const { lang, title, url } = Astro.props;
+const t = useTranslations(lang);
+const linkedin = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+const whatsapp = `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`;
+const link = 'rounded-full border border-glass-border px-4 py-1.5 font-mono text-xs text-muted transition hover:text-ink';
+---
+
+<aside aria-label={t('blog.share')} class="mt-12">
+  <p class="font-display font-semibold">{t('blog.share')}</p>
+  <div class="mt-3 flex flex-wrap gap-3">
+    <a href={linkedin} rel="noopener" class={link}>{t('blog.shareLinkedin')}</a>
+    <a href={whatsapp} rel="noopener" class={link}>{t('blog.shareWhatsapp')}</a>
+    <CopyButton value={url} label={t('blog.copyLink')} copiedLabel={t('blog.copied')} />
+  </div>
+</aside>

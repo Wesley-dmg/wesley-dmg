@@ -1,0 +1,13 @@
+---
+import SkillPage from '../../../components/pages/SkillPage.astro';
+import { getPublished, entrySlug } from '../../../utils/content';
+
+export async function getStaticPaths() {
+  const entries = await getPublished('skills', 'en');
+  return entries.map((entry) => ({ params: { slug: entrySlug(entry.id) }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+---
+
+<SkillPage entry={entry} lang="en" />

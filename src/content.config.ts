@@ -2,37 +2,65 @@ import { defineCollection, type SchemaContext } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-// Schéma commun aux trois collections : blog, projects, skills.
 // Un contenu existe en anglais et en français : `translationKey` relie les deux versions
 // (même clé, langues différentes) pour le hreflang et le sélecteur de langue.
-const entrySchema = ({ image }: SchemaContext) =>
-  z
-    .object({
-      title: z.string().min(1),
-      description: z.string().min(1),
-      date: z.coerce.date(),
-      updated: z.coerce.date().optional(),
-      tags: z.array(z.string()).default([]),
-      language: z.enum(['en', 'fr']),
-      translationKey: z.string().min(1),
-      image: image().optional(),
-      imageAlt: z.string().optional(),
-      draft: z.boolean().default(false),
-    })
-    // Texte alternatif obligatoire dès qu'il y a une image (SEO et accessibilité).
-    .refine((entry) => !entry.image || (entry.imageAlt && entry.imageAlt.length > 0), {
-      message: 'imageAlt est obligatoire quand image est renseignée',
-      path: ['imageAlt'],
-    });
-
-const collection = (name: 'blog' | 'projects' | 'skills') =>
-  defineCollection({
-    loader: glob({ pattern: '**/*.{md,mdx}', base: `./src/content/${name}` }),
-    schema: entrySchema,
+const baseFields = ({ image }: SchemaContext) =>
+  z.object({
+    title: z.string().min(1),
+    description: z.string().min(1),
+    date: z.coerce.date(),
+    updated: z.coerce.date().optional(),
+    tags: z.array(z.string()).default([]),
+    language: z.enum(['en', 'fr']),
+    translationKey: z.string().min(1),
+    image: image().optional(),
+    imageAlt: z.string().optional(),
+    draft: z.boolean().default(false),
   });
 
-export const collections = {
-  blog: collection('blog'),
-  projects: collection('projects'),
-  skills: collection('skills'),
-};
+// Texte alternatif obligatoire dès qu'il y a une image (SEO et accessibilité).
+const requireImageAlt = <T extends z.ZodType<{ image?: unknown; imageAlt?: string }>>(schema: T) =>
+  schema.refine((entry) => !entry.image || (entry.imageAlt && entry.imageAlt.length > 0), {
+    message: 'imageAlt est obligatoire quand image est renseignée',
+    path: ['imageAlt'],
+  });
+
+const loader = (name: 'blog' | 'projects' | 'skills') =>
+  glob({ pattern: '**/*.{md,mdx}', base: `./src/content/${name}` });
+
+const blog = defineCollection({
+  loader: loader('blog'),
+  schema: (context) => requireImageAlt(baseFields(context)),
+});
+
+const projects = defineCollection({
+  loader: loader('projects'),
+  schema: (context) =>
+    requireImageAlt(
+      baseFields(context).extend({
+        status: z.enum(['in-service', 'mvp', 'in-progress', 'in-preparation']),
+        pillar: z.enum(['ai', 'automation', 'backend']),
+        stack: z.array(z.string()).default([]),
+        // Résultat chiffré : uniquement ce que Wesley a confirmé.
+        result: z.string().optional(),
+        demoUrl: z.url().optional(),
+        codeUrl: z.url().optional(),
+        featured: z.boolean().default(false),
+      }),
+    ),
+});
+
+const skills = defineCollection({
+  loader: loader('skills'),
+  schema: (context) =>
+    requireImageAlt(
+      baseFields(context).extend({
+        category: z.enum(['skill', 'command', 'hook', 'ebook']).default('skill'),
+        license: z.string().optional(),
+        // Un fichier de public/ (chemin commençant par un seul /) ou une adresse https.
+        downloadUrl: z.string().regex(/^(\/(?!\/)|https:\/\/)/).optional(),
+      }),
+    ),
+});
+
+export const collections = { blog, projects, skills };

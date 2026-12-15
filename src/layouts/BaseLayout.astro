@@ -12,10 +12,13 @@ interface Props {
   lang: Lang;
   /** Chemin sous /{lang}/. Absent = page sans équivalent par langue (404) : pas de hreflang. */
   path?: string;
+  /** Traductions qui existent (pages de contenu). Par défaut : le même chemin dans les deux langues. */
+  alternates?: Partial<Record<Lang, string>>;
   noindex?: boolean;
 }
 
-const { title, description, lang, path, noindex = false } = Astro.props;
+const { title, description, lang, path, alternates, noindex = false } = Astro.props;
+const hreflangAlternates = alternates ?? (path === undefined ? undefined : { en: path, fr: path });
 const t = useTranslations(lang);
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogLocale = lang === 'fr' ? 'fr_FR' : 'en_US';
@@ -30,7 +33,7 @@ const ogLocale = lang === 'fr' ? 'fr_FR' : 'en_US';
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
-    {path !== undefined && <Hreflang path={path} />}
+    {hreflangAlternates && <Hreflang alternates={hreflangAlternates} />}
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />
@@ -58,7 +61,7 @@ const ogLocale = lang === 'fr' ? 'fr_FR' : 'en_US';
   </head>
   <body>
     <a href="#main" class="skip-link">{t('a11y.skip')}</a>
-    <Header lang={lang} path={path ?? ''} />
+    <Header lang={lang} path={path ?? ''} alternates={alternates} />
     <main id="main">
       <slot />
     </main>

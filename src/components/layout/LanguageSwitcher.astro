@@ -5,12 +5,18 @@ interface Props {
   lang: Lang;
   /** Chemin de la page sous /{lang}/ ; la même page est visée dans l'autre langue. */
   path?: string;
+  /** Chemin de chaque traduction qui existe. Sans traduction, on renvoie vers l'index de la section. */
+  alternates?: Partial<Record<Lang, string>>;
 }
 
-const { lang, path = '' } = Astro.props;
+const { lang, path = '', alternates } = Astro.props;
 const t = useTranslations(lang);
 const labels: Record<Lang, string> = { en: 'EN', fr: 'FR' };
 const names: Record<Lang, string> = { en: t('a11y.langEn'), fr: t('a11y.langFr') };
+
+// Section d'une page : « blog/mon-article/ » -> « blog/ ».
+const section = path.includes('/') ? `${path.split('/')[0]}/` : path;
+const target = (code: Lang): string => (alternates ? (alternates[code] ?? section) : path);
 ---
 
 <nav aria-label={t('a11y.language')}>
@@ -18,7 +24,7 @@ const names: Record<Lang, string> = { en: t('a11y.langEn'), fr: t('a11y.langFr')
     {languages.map((code) => (
       <li>
         <a
-          href={localizedPath(code, path)}
+          href={localizedPath(code, target(code))}
           hreflang={code}
           lang={code}
           aria-label={names[code]}

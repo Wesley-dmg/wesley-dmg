@@ -1,13 +1,15 @@
 ---
-import { languages, defaultLang, localizedUrl } from '../../i18n/utils';
+import { defaultLang, languages, localizedUrl, type Lang } from '../../i18n/utils';
 
 interface Props {
-  /** Chemin de la page sous /{lang}/ ('' = accueil). */
-  path?: string;
+  /** Chemin sous /{lang}/ de chaque version qui existe (une langue absente n'a pas de hreflang). */
+  alternates: Partial<Record<Lang, string>>;
 }
 
-const { path = '' } = Astro.props;
+const { alternates } = Astro.props;
+const available = languages.filter((code) => alternates[code] !== undefined);
+const xDefault = alternates[defaultLang] !== undefined ? defaultLang : available[0];
 ---
 
-{languages.map((code) => <link rel="alternate" hreflang={code} href={localizedUrl(code, path)} />)}
-<link rel="alternate" hreflang="x-default" href={localizedUrl(defaultLang, path)} />
+{available.map((code) => <link rel="alternate" hreflang={code} href={localizedUrl(code, alternates[code])} />)}
+{xDefault && <link rel="alternate" hreflang="x-default" href={localizedUrl(xDefault, alternates[xDefault])} />}

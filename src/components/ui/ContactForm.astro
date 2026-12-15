@@ -1,0 +1,48 @@
+---
+import { useTranslations, localizedPath, type Lang } from '../../i18n/utils';
+import { formEndpoint } from '../../utils/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const field = 'mt-1 w-full rounded-xl border border-glass-border bg-glass px-4 py-3 text-ink';
+---
+
+<section aria-labelledby="form-title" class="glass p-6 md:p-8">
+  <h2 id="form-title" class="text-2xl font-semibold">{t('contact.form.heading')}</h2>
+
+  {formEndpoint ? (
+    <form method="POST" action={formEndpoint} class="mt-6 grid gap-5">
+      <label class="block">
+        <span class="text-sm text-muted">{t('contact.form.name')}</span>
+        <input type="text" name="name" required autocomplete="name" class={field} />
+      </label>
+      <label class="block">
+        <span class="text-sm text-muted">{t('contact.form.email')}</span>
+        <input type="email" name="email" required autocomplete="email" class={field} />
+      </label>
+      <label class="block">
+        <span class="text-sm text-muted">{t('contact.form.message')}</span>
+        <textarea name="message" rows="6" required class={field}></textarea>
+      </label>
+      <!-- Champ piège anti-spam : invisible pour les personnes, rempli par les robots. -->
+      <div class="sr-only" aria-hidden="true">
+        <!-- Nom `_gotcha` = Formspree ; Web3Forms utilise `botcheck` : à adapter au service choisi. -->
+        <label>{t('contact.form.honeypot')} <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label>
+      </div>
+      <label class="flex items-start gap-3 text-sm text-muted">
+        <input type="checkbox" name="consent" required class="mt-1" />
+        <span>
+          {t('contact.form.consent')}
+          <a class="underline" href={localizedPath(lang, 'privacy/')}>{t('nav.privacy')}</a>
+        </span>
+      </label>
+      <div><button type="submit" class="rounded-full bg-silver px-6 py-3 font-medium text-bg transition hover:brightness-110">{t('contact.form.send')}</button></div>
+    </form>
+  ) : (
+    <p class="mt-4 text-muted">{t('contact.form.soon')}</p>
+  )}
+</section>

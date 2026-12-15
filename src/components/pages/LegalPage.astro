@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { useTranslations, type Lang } from '../../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  kind: 'legal' | 'privacy';
+}
+
+const { lang, kind } = Astro.props;
+const t = useTranslations(lang);
+
+interface Section { title: string; paragraphs: string[] }
+
+// Textes provisoires : l'identité et les durées viennent de Wesley, le tout est à faire relire.
+const content: Record<Lang, Record<'legal' | 'privacy', Section[]>> = {
+  fr: {
+    legal: [
+      { title: 'Éditeur du site', paragraphs: [
+        'Wesley Domingo, développeur backend Python et Django.',
+        'Statut juridique : [À COMPLÉTER PAR WESLEY : personne physique, entreprise individuelle, société…]',
+        'Adresse de contact : [À COMPLÉTER PAR WESLEY : adresse de contact légale, sans adresse de quartier si vous ne souhaitez pas la publier]',
+        'Directeur de la publication : [À COMPLÉTER PAR WESLEY]',
+      ] },
+      { title: 'Hébergement', paragraphs: [
+        'Ce site est hébergé par GitHub Pages, service de GitHub, Inc. [À COMPLÉTER PAR WESLEY : vérifier les coordonnées de l\'hébergeur avant publication]',
+      ] },
+      { title: 'Propriété intellectuelle', paragraphs: [
+        'Les textes et images de ce site sont la propriété de leur auteur. [À COMPLÉTER PAR WESLEY : licence des contenus, des skills et des e-books gratuits]',
+      ] },
+      { title: 'Liens externes', paragraphs: [
+        'Ce site renvoie vers des services tiers (GitHub, LinkedIn, Upwork, WhatsApp). Leur contenu et leurs règles ne dépendent pas de l\'éditeur.',
+      ] },
+    ],
+    privacy: [
+      { title: 'Responsable', paragraphs: [
+        'Wesley Domingo. Contact : voir la page Contact.',
+      ] },
+      { title: 'Données collectées', paragraphs: [
+        'Formulaire de contact : votre nom, votre adresse e-mail et votre message, transmis au service de formulaire [À COMPLÉTER PAR WESLEY : Formspree ou Web3Forms], uniquement pour répondre à votre demande.',
+        'WhatsApp et LinkedIn : si vous m\'écrivez par ces services, vos données sont traitées selon leurs propres règles.',
+      ] },
+      { title: 'Cookies et mesure d\'audience', paragraphs: [
+        'Ce site n\'utilise ni cookie, ni outil de mesure d\'audience. Votre choix de réduire les animations est enregistré dans votre navigateur (stockage local) : il n\'est jamais envoyé ailleurs.',
+        'L\'hébergeur peut enregistrer des journaux techniques (adresse IP, page demandée) pour assurer le service.',
+      ] },
+      { title: 'Durée de conservation', paragraphs: [
+        '[À COMPLÉTER PAR WESLEY : durée de conservation des messages reçus]',
+      ] },
+      { title: 'Vos droits', paragraphs: [
+        'Vous pouvez demander l\'accès, la rectification ou la suppression de vos données en me contactant. [À COMPLÉTER PAR WESLEY : cadre légal applicable]',
+      ] },
+    ],
+  },
+  en: {
+    legal: [
+      { title: 'Site publisher', paragraphs: [
+        'Wesley Domingo, Python and Django backend developer.',
+        'Legal status: [TO COMPLETE BY WESLEY: individual, sole proprietorship, company…]',
+        'Contact address: [TO COMPLETE BY WESLEY: legal contact address, without a neighbourhood address if you prefer not to publish it]',
+        'Publication director: [TO COMPLETE BY WESLEY]',
+      ] },
+      { title: 'Hosting', paragraphs: [
+        'This site is hosted by GitHub Pages, a service of GitHub, Inc. [TO COMPLETE BY WESLEY: check the host details before publication]',
+      ] },
+      { title: 'Intellectual property', paragraphs: [
+        'The texts and images of this site belong to their author. [TO COMPLETE BY WESLEY: license of the content, the skills and the free e-books]',
+      ] },
+      { title: 'External links', paragraphs: [
+        'This site links to third-party services (GitHub, LinkedIn, Upwork, WhatsApp). Their content and rules are not under the publisher\'s control.',
+      ] },
+    ],
+    privacy: [
+      { title: 'Controller', paragraphs: [
+        'Wesley Domingo. Contact: see the Contact page.',
+      ] },
+      { title: 'Data collected', paragraphs: [
+        'Contact form: your name, e-mail address and message, sent to the form service [TO COMPLETE BY WESLEY: Formspree or Web3Forms], only to answer your request.',
+        'WhatsApp and LinkedIn: if you write to me through these services, your data is handled under their own rules.',
+      ] },
+      { title: 'Cookies and analytics', paragraphs: [
+        'This site uses no cookies and no analytics tool. Your choice to reduce motion is saved in your browser (local storage) and is never sent anywhere.',
+        'The host may keep technical logs (IP address, requested page) to run the service.',
+      ] },
+      { title: 'Retention', paragraphs: [
+        '[TO COMPLETE BY WESLEY: how long received messages are kept]',
+      ] },
+      { title: 'Your rights', paragraphs: [
+        'You can ask for access, correction or deletion of your data by contacting me. [TO COMPLETE BY WESLEY: applicable legal framework]',
+      ] },
+    ],
+  },
+};
+
+const sections = content[lang][kind];
+const path = kind === 'legal' ? 'legal/' : 'privacy/';
+---
+
+<BaseLayout title={t(`${kind}.title`)} description={t(`${kind}.description`)} lang={lang} path={path}>
+  <section class="mx-auto max-w-3xl px-6 pt-16" aria-labelledby="legal-title">
+    <h1 id="legal-title" class="text-4xl font-semibold md:text-5xl">{t(`${kind}.heading`)}</h1>
+    <p class="glass mt-6 p-4 font-mono text-xs text-muted">{t('legal.draftNotice')}</p>
+    {sections.map((section) => (
+      <section class="mt-10">
+        <h2 class="text-2xl font-semibold">{section.title}</h2>
+        {section.paragraphs.map((paragraph) => <p class="mt-3 text-muted">{paragraph}</p>)}
+      </section>
+    ))}
+  </section>
+</BaseLayout>

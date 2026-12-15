@@ -18,7 +18,7 @@ Référence : le cahier des charges complet est dans `../cahier-des-charges/` (h
 ## Conventions techniques (mises en place en session 1)
 - Versions : Astro 7 (le cahier disait Astro 6), Tailwind CSS 4 configuré dans `src/styles/global.css` (`@theme`), sans `tailwind.config.mjs`. TypeScript 6 (`@astrojs/check` n'accepte pas encore la 7).
 - Collections : `src/content.config.ts` (et non `src/content/config.ts`). Schéma commun : `title`, `description`, `date`, `updated`, `tags`, `language`, `translationKey`, `image`, `imageAlt` (obligatoire si `image`), `draft`. `z` s'importe depuis `astro/zod`.
-- Déploiement : dépôt `wesley-dmg.github.io` (site utilisateur GitHub Pages, servi à la racine, pas de `base`). `site`, et `base` si besoin, ne se changent que dans `astro.config.mjs`.
+- Déploiement : dépôt `wesley-dmg` (site projet GitHub Pages) : `https://wesley-dmg.github.io/wesley-dmg/`, donc `base: '/wesley-dmg'`. `site` et `base` ne se changent que dans `astro.config.mjs` (et dans `public/robots.txt`, qui contient l'URL du sitemap).
 - Liens internes : jamais de `/en/...` écrit à la main. Utiliser `localizedPath()` / `localizedUrl()` de `src/i18n/utils.ts`, et `import.meta.env.BASE_URL` pour les fichiers de `public/`.
 - Textes de l'interface : `src/i18n/en.json` et `fr.json`, mêmes clés dans les deux. Texte provisoire marqué `[EXEMPLE]` / `[EXAMPLE]`. Français au vouvoiement.
 - Pages : accueil, à propos, projets, services (une seule page, trois offres, sans prix), blog, skills, contact, mentions légales, confidentialité, dans les deux langues. `src/i18n/nav.ts` : un lien n'apparaît que quand `ready: true` (pas de lien mort).

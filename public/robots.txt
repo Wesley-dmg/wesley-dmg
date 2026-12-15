@@ -2,4 +2,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://wesley-dmg.github.io/sitemap-index.xml
+Sitemap: https://wesley-dmg.github.io/wesley-dmg/sitemap-index.xml

@@ -3,11 +3,14 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
-// Dépôt `wesley-dmg.github.io` = site "utilisateur" GitHub Pages, servi à la racine :
-// https://wesley-dmg.github.io/ (donc pas de `base`). Pour un dépôt « projet » ou un
-// autre nom, ajouter base: '/nom-du-depot' ici : tous les liens passent par ces valeurs.
+// Dépôt `wesley-dmg` = site « projet » GitHub Pages : https://wesley-dmg.github.io/wesley-dmg/
+// Si le site passe un jour à la racine (dépôt `wesley-dmg.github.io` ou domaine personnalisé),
+// mettre BASE à '' : tous les liens passent par ces valeurs.
+const BASE = '/wesley-dmg';
+
 export default defineConfig({
   site: 'https://wesley-dmg.github.io',
+  base: BASE,
   trailingSlash: 'always',
   output: 'static',
   i18n: {
@@ -21,7 +24,7 @@ export default defineConfig({
     sitemap({
       i18n: { defaultLocale: 'en', locales: { en: 'en', fr: 'fr' } },
       // La page 404 et la redirection racine (noindex) n'ont pas leur place dans le sitemap.
-      filter: (page) => new URL(page).pathname !== '/' && !page.endsWith('/404/'),
+      filter: (page) => new URL(page).pathname !== `${BASE}/` && !page.endsWith('/404/'),
     }),
   ],
   vite: { plugins: [tailwindcss()] },
